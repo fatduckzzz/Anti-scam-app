@@ -1,0 +1,73 @@
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+let path = [...CITY_ROUTE.before, ...CITY_ROUTE.short, ...CITY_ROUTE.after];
+const caseRoute=[
+{msg:"案件重构中，非法获得居民订单资料后，团伙准备联系名单上的人。",q:"获取和出售个人信息会带来什么后果？",opts:[{t:"即使尚未骗取钱款，也可能触犯法律",ok:true,fb:"个人信息的非法获取、提供和出售可能构成犯罪。"},{"t":"使用假昵称交易就无法追查",ok:false,fb:"交易链路和通信记录仍可能留下证据。"},{"t":"没有直接骗钱就不违法",ok:false,fb:"这忽略了个人信息本身受到法律保护。"}],tip:"保护订单、地址和联系方式等个人信息。"},
+{msg:"团伙伪装身份联系目标，要求转到另一个聊天平台。",q:"这一步的核心警示是什么？",opts:[{t:"脱离官方渠道并要求保密，是需要警惕的信号",ok:true,fb:"独立向原平台核实有助于识破冒充。"},{"t":"换平台后就无需核实身份",ok:false,fb:"聊天平台变化不证明对方真实身份。"},{"t":"头像与昵称相同就能认定为官方人员",ok:false,fb:"头像和昵称都能伪造。"}],tip:"使用原平台或公开电话独立核实。"},
+{msg:"随后出现了伪装来电和要求安装陌生软件的指令。",q:"接到此类来电，哪项行动最安全？",opts:[{t:"挂断并通过官方公开渠道核实",ok:true,fb:"切断对方操控，保留来电信息。"},{"t":"按指令开启屏幕共享",ok:false,fb:"屏幕共享会暴露验证码和账户信息。"},{"t":"报出验证码证明自己清白",ok:false,fb:"验证码不能交给陌生来电者。"}],tip:"不要下载对方指定的软件。"},
+{msg:"对方开始利用恐惧和羞耻感催促交钱，并要求保持秘密。",q:"当事人如何打破这种控制？",opts:[{t:"停止付款，保存威胁记录并向可信的人和警方求助",ok:true,fb:"求助能够打破隔离和持续勒索。"},{"t":"先付款换取删除承诺",ok:false,fb:"付款通常不能终止勒索。"},{"t":"独自赴约谈判",ok:false,fb:"线下单独见面会增加人身风险。"}],tip:"不转账、不再见面，紧急情况拨打 110。"},
+{msg:"案件进入收网阶段，参与人员被调查。",q:"参与诈骗链条应承担什么后果？",opts:[{t:"依法接受调查，并按行为承担相应法律责任",ok:true,fb:"参与引流、提供工具或转移资金都可能承担法律责任。"},{"t":"只要声称不认识上游就自动免责",ok:false,fb:"责任需要依法结合证据认定。"},{"t":"删除聊天记录就能消除责任",ok:false,fb:"删除记录不改变已经发生的行为。"}],tip:"发现自己卷入违法链条应立即停止并向公安机关说明情况。"}
+];
+const caseChoices=[
+["有人向你提供未经授权的个人信息，要求你参与交易。","面对这份资料，你如何选择？","停止参与，并通过合法渠道说明情况","参与出售他人个人信息","继续向他人提供信息","未经授权出售或提供公民个人信息，达到法定条件可能构成犯罪。"],
+["有人提出冒充工作人员接触目标，借此骗取钱款。","你决定怎样做？","拒绝参与冒充并停止联系","参与冒充身份骗取财物","协助他人实施诈骗","以非法占有为目的骗取财物，符合条件可能构成诈骗罪。"],
+["团伙要求你为其他人的网络犯罪提供技术支持。","你决定怎样做？","拒绝提供支持并停止参与","明知用于犯罪仍提供技术支持","明知用于犯罪仍帮助团伙","明知他人利用信息网络犯罪仍提供帮助，情节严重可能构成帮助信息网络犯罪活动罪。"],
+["团伙提议通过曝光隐私威胁他人交钱。","你决定怎样做？","拒绝威胁，停止参与","参与以曝光隐私威胁索财","协助实施隐私敲诈","以威胁手段索取财物可能涉及敲诈勒索，具体罪名取决于证据。"],
+["案件已进入调查阶段。","此时你如何应对？","依法配合调查并如实说明","试图隐瞒参与事实","毁弃相关证据","配合调查和是否存在毁灭证据等行为，会由司法机关依法评估。"]
+];
+caseChoices.forEach((s,i)=>{caseRoute[i]={msg:s[0],q:s[1],opts:[{t:s[2],ok:true,fb:"停止参与并依法处理是正确的选择。"}, {t:s[3],ok:false,fb:s[5]}, {t:s[4],ok:false,fb:s[5]}],tip:"具体责任由司法机关依据事实、证据和法律确定。"}});
+const rescueRoute=[
+{msg:"海河教育园附近，一名学生被游戏账号“冻结”消息吓住，正准备拿家长手机操作。",q:"你先怎样协助？",opts:[{t:"先确认学生安全，阻止共享屏幕，联系监护人",ok:true,fb:"未成年人场景优先确认安全，再阻断远程控制。"},{"t":"要求学生独自继续和对方通话取证",ok:false,fb:"持续通话可能加重操控。"},{"t":"先追问所有账号细节",ok:false,fb:"安全和停止危险操作更紧急。"}],tip:"必要时通过正式报警渠道处置。"},
+{msg:"咸水沽社区，一位老人收到“安全账户”指令，正在银行排队。",q:"现场劝阻先做什么？",opts:[{t:"说明公安机关没有安全账户，协助暂停转账并独立核实",ok:true,fb:"及时暂停转账是关键。"},{"t":"让老人先转小额试探",ok:false,fb:"任何金额都不应转入陌生账户。"},{"t":"要求老人独自回家等待",ok:false,fb:"应提供清晰的现场协助。"}],tip:"沟通保持温和，不指责当事人。"},
+{msg:"国家会展中心旁，有青年因隐私威胁不敢求助，担心被公开。",q:"如何与他沟通？",opts:[{t:"尊重隐私，先确认人身安全并说明可以保存证据和报警",ok:true,fb:"温和、明确的求助方式有助于打破恐惧。"},{"t":"当众复述其隐私内容",ok:false,fb:"这会造成二次伤害。"},{"t":"建议先私下付款换取删除",ok:false,fb:"付款通常无法终止勒索。"}],tip:"不转账、不再见面，紧急情况拨打 110。"},
+{msg:"小站附近，一名未成年人被“免费出行”邀约，准备独自赴约。",q:"此刻怎样救援？",opts:[{t:"先确认位置和安全，阻止单独赴约，联系监护人并报警",ok:true,fb:"先保障人身安全，再开展后续核验。"},{"t":"让其赴约后再观察",ok:false,fb:"线下接触风险很高。"},{"t":"要求独自与对方谈判",ok:false,fb:"应避免任何单独接触。"}],tip:"遇到即时危险拨打 110。"},
+{msg:"天津站附近，一名上班族开启屏幕共享后出现异常转账。",q:"你引导他采取哪组行动？",opts:[{t:"关闭共享、联系银行止付、保留流水并报警",ok:true,fb:"切断远程控制并争取止付时间。"},{"t":"继续共享让对方解释",ok:false,fb:"会继续暴露账户和验证码。"},{"t":"删除所有聊天记录",ok:false,fb:"保留证据有助于后续处置。"}],tip:"核查异常贷款和支付记录。"},
+{msg:"津南公安接到多名群众反映同一个假平台。",q:"最后一步如何形成持续防护？",opts:[{t:"汇总线索、保护当事人隐私，并发布可操作的风险提示",ok:true,fb:"线索和预警能帮助更多人避险。"},{"t":"公开当事人身份以制造警示",ok:false,fb:"这会伤害当事人隐私。"},{"t":"承诺所有损失都能追回",ok:false,fb:"不能作无法保证的承诺。"}],tip:"风险提示应可执行、可核实。"}
+];
+const law=[
+{name:"侵犯公民个人信息罪",article:"刑法第二百五十三条之一",range:"情节严重可处三年以下有期徒刑或者拘役，并处或者单处罚金；情节特别严重可处三年以上七年以下有期徒刑，并处罚金。"},
+{name:"诈骗罪",article:"刑法第二百六十六条",range:"根据数额和情节，可处三年以下、三年以上十年以下，或者十年以上有期徒刑乃至无期徒刑，并处罚金或没收财产。"},
+{name:"帮助信息网络犯罪活动罪",article:"刑法第二百八十七条之二",range:"情节严重可处三年以下有期徒刑或者拘役，并处或者单处罚金。"},
+{name:"敲诈勒索罪",article:"刑法第二百七十四条",range:"具体刑罚根据数额、次数及情节依法确定，法定刑包含三年以下、三年以上十年以下和十年以上有期徒刑等幅度。"},
+{name:"依法调查",article:"案件处理提示",range:"隐瞒事实或毁弃证据的法律后果取决于具体行为与证据，不以游戏选错次数直接计算刑期。"}
+];
+let role, pos=0, count=0, correct=0, queue=[], busy=false, hand=[], last=null, session=0, forkSelected=false, forkResolve=null, history=[], attempts=0, difficulty="standard";
+let upperChosen=false, upperResolve=null, unsafeChoices=[];
+const caseTitles=["个人信息交易","冒充身份接触","远程操控风险","隐私威胁","案件收网"];
+const caseIntros=["一份来历不明的订单名单出现在案卷中。","团伙开始伪装身份接触他人。","陌生来电与设备控制指令出现。","案件中的当事人面临恐吓和隐私威胁。","证据汇总后，案件进入调查阶段。"];
+function showCaseScene(){$("case-progress").textContent=(count+1)+" / "+caseRoute.length;$("case-title").textContent=caseTitles[count];$("case-intro").textContent=caseIntros[count];const screen=$("phone-content");screen.replaceChildren();const label=document.createElement("small");label.textContent=["资料访问记录","身份冒充线索","设备操作记录","威胁信息线索","案件调查通知"][count];const message=document.createElement("p");message.className="phone-message";message.textContent=["未经授权的个人信息交易邀约","对方提议以虚假身份接触他人","有人要求为网络犯罪提供技术支持","出现以公开隐私相威胁的索财提议","调查人员正在核实相关事实"][count];const response=document.createElement("div");response.className="phone-status";response.textContent=["新记录 · 等待查看","来电记录 · 身份待核验","设备提示 · 请求待处理","新消息 · 涉及隐私威胁","案件进度 · 待核实"][count];screen.append(label,message,response);}
+const chapterText={
+student:["新学期开始，你来到海河教育园。","课程与社团之外，你开始接触新的网络信息。","一次日常交流，让你遇见新的选择。","朋友的提醒让你重新审视陌生人的要求。","生活继续，你发现风险有时藏在熟悉的场景中。","旅途接近尾声，你准备把学到的经验分享出去。"],
+worker:["新的一天，你从工作和生活的消息中开始旅途。","一条看似紧急的消息打断了日常安排。","你想起重要信息需要从独立渠道核实。","接下来，一次线上交流带来了新的考验。","你开始留意对方要求背后的风险。","回顾这一天，你决定把核实习惯带回生活。"],
+elder:["你从熟悉的社区出发，开始今天的行程。","路上的消息和邀请，需要你耐心分辨。","你想起遇到大事可以先和家人商量。","一通电话或一次推荐，又带来了新的选择。","你学会放慢节奏，通过正规渠道确认。","一天结束，你把防范经验带回社区。"]};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let tiles=[];
+function renderTiles(){$("tiles").replaceChildren();const seen=new Set();tiles=path.map(([x,y],i)=>{let e=document.createElement("div"),key=x+","+y;e.dataset.duplicate=seen.has(key)?"1":"0";seen.add(key);e.className="tile";e.style.left=x+"px";e.style.top=y+"px";e.textContent=i+1;$("tiles").append(e);return e})}
+renderTiles();
+function locate(scroll=true){const shown=new Set();tiles.forEach((t,i)=>{t.className="tile"+(i===pos?" current":i>pos&&i<=pos+3?" nearby":"");let key=path[i].join(","),inRange=i>=pos&&i<=pos+3;t.hidden=!inRange||shown.has(key);if(inRange)shown.add(key);t.textContent=i+1});let [x,y]=path[pos];$("pawn").style.left=x+"px";$("pawn").style.top=y+"px";if(scroll){let v=$("viewport");v.scrollTo({left:x-v.clientWidth/2,top:y-v.clientHeight/2,behavior:"smooth"})}}
+function intro(){session++;if(forkResolve){forkResolve(false);forkResolve=null;$("fork").close()}if(upperResolve){upperResolve(false);upperResolve=null;$("upper-fork").close()}$("intro").hidden=false;$("game").hidden=true;$("case-screen").hidden=true;$("ending").hidden=true;busy=false}
+function start(r){session++;role=r;pos=0;count=0;correct=0;history=[];unsafeChoices=[];busy=false;forkSelected=false;upperChosen=false;difficulty="standard";path=[...CITY_ROUTE.before,...CITY_ROUTE.short,...CITY_ROUTE.after];renderTiles();let pool=r.id==="scammer"?caseRoute:r.id==="police"?rescueRoute:ALL_SCENARIOS.filter(s=>s.roles.includes(r.id));queue=["scammer","police"].includes(r.id)?pool.slice().reverse():shuffle(pool);$("intro").hidden=true;$("ending").hidden=true;$("game").hidden=r.id==="scammer";$("case-screen").hidden=r.id!=="scammer";if(r.id==="scammer"){showCaseScene();return}$("roleName").textContent=r.name;$("pawn").src=r.id+".png";locate();deal()}
+function deal(){let steps=[6,7,8];let names={6:"公交",7:"地铁",8:"快线"};hand=steps;$("progress").textContent=count+" / "+(role.id==="scammer"?5:6);$("moves").replaceChildren();steps.forEach(n=>{let b=document.createElement("button");b.textContent=names[n];let s=document.createElement("small");s.textContent="前进 "+n+" 格";b.append(s);b.onclick=()=>move(n);$("moves").append(b)})}
+function chooseFork(){return new Promise(resolve=>{forkResolve=resolve;$("fork").showModal()})}
+$("fork").addEventListener("cancel",e=>e.preventDefault());
+for(const [id,choice] of [["longRoute","long"],["shortRoute","short"]])$(id).onclick=()=>{path=[...CITY_ROUTE.before,...CITY_ROUTE[choice],...CITY_ROUTE.after];difficulty=choice==="long"?"challenge":"standard";forkSelected=true;renderTiles();locate(false);$("fork").close();if(forkResolve){forkResolve(true);forkResolve=null}};
+function chooseUpper(){return new Promise(resolve=>{upperResolve=resolve;$("upper-fork").showModal()})}
+$("upper-fork").addEventListener("cancel",e=>e.preventDefault());
+for(const [id,choice] of [["upper-lake","lake"],["upper-city","city"]])$(id).onclick=()=>{let tail=choice==="lake"?CITY_ROUTE.long.slice(10).concat(CITY_ROUTE.after):CITY_ROUTE.after.slice().reverse().concat(CITY_ROUTE.before);path=path.slice(0,pos+1).concat(tail);upperChosen=true;renderTiles();locate(false);$("upper-fork").close();if(upperResolve){upperResolve(true);upperResolve=null}};
+async function resolveJunction(activeSession){if(!forkSelected&&pos===CITY_ROUTE.before.length-1){$("status").textContent="选择路线";if(!await chooseFork()||activeSession!==session)return false}const p=path[pos],junction=CITY_ROUTE.long[9],outer=CITY_ROUTE.after[CITY_ROUTE.after.length-1];if(forkSelected&&!upperChosen&&p&&(p.join(",")===junction.join(",")||p.join(",")===outer.join(","))){$("status").textContent="选择方向";if(!await chooseUpper()||activeSession!==session)return false}return true}
+async function move(n){if(busy)return;busy=true;const activeSession=session;$("moves").querySelectorAll("button").forEach(b=>b.disabled=true);$("status").textContent="途中";for(let i=0;i<n;i++){if(activeSession!==session||!await resolveJunction(activeSession))return;pos=(pos+1)%path.length;locate();await new Promise(r=>setTimeout(r,360))}if(activeSession===session&&await resolveJunction(activeSession))ask()}
+function ask(){if(!queue.length)queue=shuffle(ALL_SCENARIOS.filter(s=>s.roles.includes(role.id)));last=queue.pop();attempts=0;let sc=last;$("question").classList.toggle("case-dialog",role.id==="scammer");$("thread-title").textContent=role.id==="scammer"?"案件模拟记录":role.id==="police"?"群众求助信息":"新情境";$("round").textContent=(role.id==="police"?"求助任务":role.id==="scammer"?"案件重构":"城市故事")+" · "+(count+1);$("story").textContent=(role.id==="police"?"你已抵达求助现场，请先了解当事人的处境。\n\n":chapterText[role.id]?chapterText[role.id][count]+"\n\n":"")+sc.msg;$("prompt").textContent=sc.q;$("options").replaceChildren();$("feedback").hidden=true;$("help").replaceChildren();
+let options=shuffle(sc.opts);if(difficulty==="standard"&&options.length>2){const wrong=options.findIndex(o=>!o.ok);if(wrong>=0)options.splice(wrong,1)}options.forEach(o=>{let b=document.createElement("button");b.textContent=o.t;b.onclick=()=>answer(o);$("options").append(b)});$("question").showModal()}
+function makeHint(sc){let correct=sc.opts.find(x=>x.ok)?.t||"";if(/官方|核实|原平台|公开渠道/.test(correct))return "提示：从哪里能独立确认对方身份？尽量离开对方提供的链接和号码。";if(/停止|拒绝|不转|挂断|关闭/.test(correct))return "提示：先中断正在发生的操作，再决定如何保存信息和求助。";if(/安全|报警|监护人|可信/.test(correct))return "提示：先照顾眼前的人身安全，再找能实际提供帮助的人。";if(/证据|记录|流水/.test(correct))return "提示：哪些记录能帮助后续核实和处置？";return "提示：想想哪一步能减少风险，并通过独立渠道确认事实。"}
+function answer(o){attempts++;if(role.id==="scammer"&&!o.ok)unsafeChoices.push({scene:count+1,choice:o.t});$("options").querySelectorAll("button").forEach(b=>b.disabled=true);count++;if(o.ok)correct++;$("result").textContent=o.ok?"判断正确":"再想一想";$("explain").textContent=o.fb+" "+last.tip;$("feedback").hidden=false;$("question").classList.remove("right","wrong");$("question").classList.add(o.ok?"right":"wrong");last.chosen=o;
+if(role.id==="scammer"){let info=law[count-1];$("help").innerHTML="<div class='law-card'><strong>"+info.name+"</strong><span>"+info.article+"</span><p>"+info.range+"</p><small>仅为普法说明，具体罪名与刑罚由司法机关依法认定。</small><a href='https://www.stats.gov.cn/gk/tjfg/xgfxfg/202503/t20250311_1958931.html' target='_blank' rel='noopener'>查看刑法条文</a></div>"}
+if(!o.ok){let hint=document.createElement("p");hint.className="hint";hint.textContent=makeHint(last);$("help").append(hint);let retry=document.createElement("button");retry.textContent="重新判断";retry.onclick=()=>{count--;$("feedback").hidden=true;$("help").replaceChildren();$("options").querySelectorAll("button").forEach(b=>b.disabled=false)};$("help").append(retry)}
+if(role.id==="scammer")return;
+if(!o.ok){[["保存证据","保留聊天、账号及转账记录，不转发私密素材。"],["联系可信的人","联系家人、老师或可信成年人，一起确认安全。"],["求助渠道","人身危险立即拨打 110。反诈预警咨询可拨打 96110。"]].forEach(([name,txt])=>{let b=document.createElement("button");b.textContent=name;b.onclick=()=>{let p=document.createElement("p");p.textContent=txt;b.replaceWith(p)};$("help").append(b)})}}
+$("question").addEventListener("cancel",e=>e.preventDefault());
+$("next").onclick=()=>{history.push({question:last.q,answer:last.chosen.t,ok:last.chosen.ok,tip:last.tip,attempts});$("question").close();busy=false;if(count>=(role.id==="scammer"?5:6)){$("game").hidden=true;$("case-screen").hidden=true;$("ending").hidden=false;$("summary").textContent=role.id==="scammer"?"案件重构结束。你共作出 "+unsafeChoices.length+" 次错误判断（包括重新判断前的选择）。错误次数用于复盘，不能用来计算现实中的刑期。":role.id==="police"?"六处求助情境已完成。每次求助的选择都可以在下方回顾。":"完成 "+count+" 个情境，最终答对 "+correct+" 次。";const recap=$("recap");recap.replaceChildren();if(role.id==="scammer"){const scene=document.createElement("div");scene.className="arrest-scene";const title=document.createElement("h2");title.textContent="敲门声响起";const desc=document.createElement("p");desc.textContent="警方上门，案件进入调查。虚构案件中的团伙被查获并依法处理。现实案件的责任和刑期由司法机关依据事实和法律认定。";scene.append(title,desc);recap.append(scene);unsafeChoices.forEach(item=>{const card=document.createElement("p");card.className="recap-card";card.textContent="场景 "+item.scene+" · "+item.choice;recap.append(card)})}history.forEach((item,i)=>{let card=document.createElement("article");card.className="recap-card";let title=document.createElement("strong");title.textContent=(i+1)+". "+item.question;let choice=document.createElement("p");choice.textContent="你的选择："+item.answer;let advice=document.createElement("p");advice.textContent="防范要点："+item.tip;card.append(title,choice,advice);recap.append(card)})}else if(role.id==="scammer"){showCaseScene()}else{$("status").textContent="选择交通方式";deal()}};
+$("roles").replaceChildren();ROLES.forEach(r=>{let b=document.createElement("button");b.className="role";let img=document.createElement("img");img.src=r.id+".png";img.alt="";let title=document.createElement("strong");title.textContent=r.name;let desc=document.createElement("small");desc.textContent=r.desc;b.append(img,title,desc);b.onclick=()=>start(r);$("roles").append(b)});
+$("back").onclick=intro;$("again").onclick=intro;$("center").onclick=()=>locate();
+$("case-back").onclick=intro;$("case-enter").onclick=()=>{if(!busy){busy=true;ask()}};
+})();
